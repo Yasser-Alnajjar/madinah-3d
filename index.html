@@ -36,7 +36,7 @@ nav button,#opts button{flex:none;font-size:14px;min-height:40px;padding:5px 12p
 <header><h1>المدينة المنورة زمن النبوة</h1><p id="hint">اسحب عشان تلف، وقرّب بصباعين أو بعجلة الماوس</p></header>
 <svg id="st" aria-hidden="true"><path stroke="#f6ead2" stroke-width="4" opacity=".45"/><path stroke="#2c1d12" stroke-width="1.6"/></svg><div id="lb"></div>
 <svg id="comp" viewBox="-20 -20 40 40" role="img" aria-label="اتجاه الشمال"><circle r="18" fill="#ead9ba"/><g id="ndl"><path d="M0-6 5 6 0 3-5 6z" fill="#7a3d20"/><text y="-8" text-anchor="middle" font-size="9" font-weight="700" fill="#2c1d12">ش</text></g></svg>
-<div id="opts"><button id="names" aria-pressed="true">الأسماء</button><button id="info" aria-haspopup="dialog">المصادر</button></div>
+<div id="opts"><button id="names" aria-pressed="false">الأسماء: القريبة</button><button id="info" aria-haspopup="dialog">المصادر</button></div>
 <nav id="nav"><button id="v-all">المدينة كلها</button><button id="v-masjid">المسجد النبوي</button><button id="v-man">اتمشّى في المدينة</button><button id="v-free">كاميرا حرة</button><button id="v-khandaq">الخندق</button><button id="v-uhud">أُحد</button><button id="v-quba">قباء</button><button id="v-top">خريطة من فوق</button></nav>
 <button id="run" aria-pressed="false">اجري</button><div id="joy" role="img" aria-label="دايرة الحركة"><i></i></div>
 <dialog id="about" aria-labelledby="abh">
@@ -206,9 +206,9 @@ function sendMan(p){if(!inGrid(p.stand))return false;const r=route([man.e,man.n]
 function nextPlace(){const c=PL.filter(p=>p!==man.dest&&p.cls<2&&inGrid(p.stand)&&Math.hypot(p.stand[0]-man.e,p.stand[1]-man.n)>30).sort((a,b)=>Math.hypot(a.stand[0]-man.e,a.stand[1]-man.n)-Math.hypot(b.stand[0]-man.e,b.stand[1]-man.n)).slice(0,6);if(!c.length||!sendMan(c[Math.random()*c.length|0]))man.wait=2}
 
 /* ---- camera and controls ---- */
-const oc=new OrbitControls(cam,$('c'));Object.assign(oc,{enableDamping:true,maxPolarAngle:1.5,minDistance:2.5,maxDistance:2600,autoRotateSpeed:.3,zoomSpeed:1.2});
+const oc=new OrbitControls(cam,$('c'));Object.assign(oc,{enableDamping:true,maxPolarAngle:1.5,minDistance:2.5,maxDistance:2600,zoomToCursor:true,autoRotateSpeed:.3,zoomSpeed:1.2});
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,touch=matchMedia('(pointer:coarse)').matches;
-let mode='orb',yaw=0,pit=.25,zoom=1,joy=[0,0],fast=false,running=false,names=true,dragT=-1e9;const pos=new T.Vector3,keys=new Set;
+let mode='orb',yaw=0,pit=.25,zoom=1,joy=[0,0],fast=false,running=false,names=true,allNames=false,dragT=-1e9;const pos=new T.Vector3,keys=new Set;
 const mark=id=>{for(const b of $('nav').children)b.setAttribute('aria-pressed',b.id===id)};
 function say(){if(mode!=='man')return;$('hint').textContent=(man.auto&&man.dest?'بيتمشّى ناحية: '+man.dest.name+'. ':'')+(touch?'حرّك الدايرة عشان تمشّيه بنفسك، أو دوس على أي اسم قريب يروحله.':'امشي بيه بالأسهم أو W A S D (Shift للجري)، أو دوس على أي اسم قريب يروحله.')}
 function setMode(m){mode=m;joy=[0,0];keys.clear();document.body.classList.toggle('man',m==='man');document.body.classList.toggle('fly',m==='fly');oc.enabled=m==='orb';man.g.visible=m==='man';if(m!=='orb')oc.autoRotate=false}
@@ -216,10 +216,10 @@ function setMode(m){mode=m;joy=[0,0];keys.clear();document.body.classList.toggle
 const VIEWS={'v-all':[[900,-5200,3000],[-100,200,0],46],'v-masjid':[[92,-72,62],[12,-3,0],46],'v-khandaq':[[250,950,420],[-420,1750,0],50],'v-uhud':[[uhud[0]-500,uhud[1]-3700,800],[rumat[0],rumat[1]+600,60],52],'v-quba':[[quba[0]+260,quba[1]-330,200],[quba[0],quba[1],0],46],'v-top':[[0,-1210,9800],[0,-1200,0],46]};
 function view(id){mark(id);if(id==='v-man'){setMode('man');yaw=man.hd;pit=.3;zoom=1;cam.fov=innerWidth<innerHeight?74:58;cam.updateProjectionMatrix();if(!man.path.length)man.wait=1;say();return}
  if(id==='v-free'){const d=cam.getWorldDirection(new T.Vector3);setMode('fly');pos.copy(cam.position);yaw=Math.atan2(d.x,-d.z);pit=Math.asin(clamp(d.y,-1,1));$('hint').textContent=touch?'الدايرة بتمشّيك في اتجاه نظرك، والسحب بيلف الكاميرا.':'W A S D أو الأسهم للطيران في اتجاه نظرك، Shift للسرعة، والسحب بيلف الكاميرا.';return}
- setMode('orb');const[p,t,f]=VIEWS[id],k=innerWidth<innerHeight?1.45:1;oc.target.copy(W3(t[0],t[1],gy(t[0],t[1])+t[2]));cam.position.copy(W3(p[0],p[1],gy(t[0],t[1])+p[2])).sub(oc.target).multiplyScalar(k).add(oc.target);cam.fov=f;cam.updateProjectionMatrix();oc.autoRotate=id==='v-all'&&!still;oc.update();$('hint').textContent='اسحب عشان تلف، وقرّب بصباعين أو بعجلة الماوس، ودوس على أي اسم عشان تقرّب منه.'}
+ setMode('orb');const[p,t,f]=VIEWS[id],k=innerWidth<innerHeight?1.45:1;oc.target.copy(W3(t[0],t[1],gy(t[0],t[1])+t[2]));cam.position.copy(W3(p[0],p[1],gy(t[0],t[1])+p[2])).sub(oc.target).multiplyScalar(k).add(oc.target);cam.fov=f;cam.updateProjectionMatrix();oc.autoRotate=id==='v-all'&&!still;oc.update();$('hint').textContent='اسحب عشان تلف، وقرّب بصباعين أو بعجلة الماوس، والأسماء بتظهر لما تقرّب من أي مكان.'}
 function pick(p){if(mode==='man'&&sendMan(p))return;setMode('orb');mark('');const[a,b]=p.stand,g=gy(p.look[0],p.look[1]),d=Math.hypot(a-p.look[0],b-p.look[1]);oc.target.copy(W3(...p.look,g+(p.cls===2?60:2)));cam.position.copy(W3(a,b,Math.max(gy(a,b),g)+(p.cls===2?250:Math.max(14,d*.55))));cam.fov=innerWidth<innerHeight?70:52;cam.updateProjectionMatrix();oc.update();$('hint').textContent=p.name+(p.approx?' (مكانه تقريبي).':'.')+' اسحب عشان تلف حواليه.'}
 $('nav').addEventListener('click',e=>{if(e.target.id&&e.target!==e.currentTarget)view(e.target.id)});
-$('names').onclick=()=>{names=!names;$('names').setAttribute('aria-pressed',names)};
+$('names').onclick=()=>{allNames=!allNames;$('names').textContent=allNames?'الأسماء: الكل':'الأسماء: القريبة';$('names').setAttribute('aria-pressed',allNames)};
 $('info').onclick=()=>{keys.clear();$('about').showModal()};$('about').onclick=e=>{if(e.target===$('about'))$('about').close()};
 $('run').onclick=()=>{running=!running;$('run').setAttribute('aria-pressed',running)};
 const pts=new Map,cv=$('c');
@@ -235,14 +235,14 @@ J.addEventListener('pointerdown',e=>{id=e.pointerId;J.setPointerCapture(id);set(
 function axes(){let f=joy[0],s=joy[1];for(const k of keys){f+=K[k][0];s+=K[k][1]}return[clamp(f,-1,1),clamp(s,-1,1)]}
 const turn=(to,k)=>{let d=(to-man.hd)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;man.hd+=d*k;return Math.abs(d)};
 function stepMan(dt,t){let want=0;const[f,s]=axes();
- if(f||s){man.auto=false;man.path=[];turn(yaw+Math.atan2(s,f),1-Math.exp(-dt*10));want=Math.min(1,Math.hypot(f,s))*(fast||running?9:3);if(t-dragT>600)yaw+=s*dt*.9}
- else if(man.auto){if(man.wait>0)man.wait-=dt;else if(!man.path.length){if(!still)nextPlace()}else{const[x,y]=man.path[0];if(Math.hypot(x-man.e,y-man.n)<1.4){man.path.shift();if(!man.path.length)man.wait=3.5}else{const off=turn(Math.atan2(x-man.e,y-man.n),1-Math.exp(-dt*9));want=(fast||running?9:2.6)*(off>1?.2:off>.4?.6:1)}}}
+ if(f||s){man.auto=false;man.path=[];turn(yaw+Math.atan2(s,f),1-Math.exp(-dt*10));want=Math.min(1,Math.hypot(f,s))*(fast||running?30:3);if(t-dragT>600)yaw+=s*dt*.9}
+ else if(man.auto){if(man.wait>0)man.wait-=dt;else if(!man.path.length){if(!still)nextPlace()}else{const[x,y]=man.path[0];if(Math.hypot(x-man.e,y-man.n)<(man.sp>10?3.5:1.4)){man.path.shift();if(!man.path.length)man.wait=3.5}else{const off=turn(Math.atan2(x-man.e,y-man.n),1-Math.exp(-dt*9));want=(fast||running?30:2.6)*(off>1?.2:off>.4?.6:1)}}}
  else if(!pts.size&&!still){man.idle=(man.idle||0)+dt;if(man.idle>12){man.auto=true;man.idle=0}}
  if(f||s)man.idle=0;
  man.sp+=(want-man.sp)*(1-Math.exp(-dt*8));if(man.sp<.02)man.sp=0;const q=man.sp*dt,de=Math.sin(man.hd)*q,dn=Math.cos(man.hd)*q,stuck=wall(man.e,man.n);
  if(stuck||!wall(man.e+de,man.n+dn)){man.e+=de;man.n+=dn}else if(!wall(man.e+de,man.n))man.e+=de;else if(!wall(man.e,man.n+dn))man.n+=dn;
  man.e=clamp(man.e,-7000,5000);man.n=clamp(man.n,-8500,6500);
- man.ph+=q*3.6;const k=Math.min(1,man.sp/1.6),sw=Math.sin(man.ph)*k*.5;man.legs[0].rotation.x=sw;man.legs[1].rotation.x=-sw;man.arms[0].rotation.x=-sw*.75;man.arms[1].rotation.x=sw*.75;
+ man.ph+=Math.min(q,4*dt)*3.6;const k=Math.min(1,man.sp/1.6),sw=Math.sin(man.ph)*k*.5;man.legs[0].rotation.x=sw;man.legs[1].rotation.x=-sw;man.arms[0].rotation.x=-sw*.75;man.arms[1].rotation.x=sw*.75;
  const y=gy(man.e,man.n);man.g.position.copy(W3(man.e,man.n,y));man.g.rotation.y=-man.hd;
  if(man.auto&&t-dragT>2500&&man.sp>.3){let d=(man.hd-yaw)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;yaw+=d*(1-Math.exp(-dt*1.4))}
  /* follow camera, pulled in front of any wall behind the man */
@@ -258,8 +258,10 @@ const L=PL.map(p=>{const b=document.createElement('button');b.className=p.approx
 function hidden(v){const c=cam.position;for(let i=1;i<40;i++){const t=i/40,x=c.x+(v.x-c.x)*t,z=c.z+(v.z-c.z)*t;if((c.y+(v.y-c.y)*t)/M<gy(x/M,-z/M)-4)return true}return false}
 const q=new T.Vector3;let lt=0;
 function labels(t){const W=innerWidth,H=innerHeight,re=t-lt>140,box=[];if(re){lt=t;for(const id of['opts','nav','joy','run','comp']){const r=$(id).getBoundingClientRect();if(r.width)box.push([r.left,r.top,r.right,r.bottom])}const z=document.querySelector('h1').getBoundingClientRect(),g=$('hint').getBoundingClientRect();box.push([Math.min(z.left,g.left),0,W,g.bottom])}
+ /* "nearby" mode: only the Prophet's Mosque is always named; the rest show around the spot you have come close to (metres) */
+ const td=cam.position.distanceTo(oc.target)/M,focus=mode==='orb'?oc.target:cam.position,nameR=mode!=='orb'?220:td>3000?0:Math.max(70,td*.5);
  let sd='';for(const l of L){q.copy(l.v).project(cam);const x=(q.x+1)/2*W,y=(1-q.y)/2*H;
-  if(re){let s=names&&q.z<1&&x>0&&x<W&&y>0&&y<H&&cam.position.distanceTo(l.v)>(mode==='man'?2:1)&&!hidden(l.v)&&(l.p.cls!==1||$('v-top').ariaPressed==='true'||cam.position.distanceTo(l.v)<(innerWidth<640?260:520));
+  if(re){let s=names&&q.z<1&&x>0&&x<W&&y>0&&y<H&&cam.position.distanceTo(l.v)>(mode==='man'?2:1)&&!hidden(l.v)&&(allNames||l.p===PL[0]||l.p.name==='الخندق'&&mode==='orb'&&$('v-khandaq').ariaPressed==='true'||Math.hypot(l.v.x-focus.x,l.v.z-focus.z)/M<nameR*(l.p.cls===2?3:1));
    if(s){const bw=(l.w||=l.b.offsetWidth)/2+3;s=false;for(const[dx,dy]of[[0,14],[0,46],[-bw,30],[bw,30],[0,78],[-bw*1.6,62],[bw*1.6,62],[0,110]]){const cx=clamp(x+dx,bw,W-bw),a=[cx-bw,y-dy-30,cx+bw,y-dy];if(a[1]>0&&!box.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1])){box.push(a);l.dx=cx-x;l.dy=dy;s=true;break}}}
    if(s!==l.show)l.b.style.visibility=(l.show=s)?'visible':'hidden'}
   if(l.show){l.b.style.transform=`translate(${(x+l.dx).toFixed(1)}px,${(y-l.dy).toFixed(1)}px) translate(-50%,-100%)`;sd+=`M${(x+l.dx).toFixed(1)} ${(y-l.dy).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}`}}
