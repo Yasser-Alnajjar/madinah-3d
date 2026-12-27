@@ -206,7 +206,7 @@ function sendMan(p){if(!inGrid(p.stand))return false;const r=route([man.e,man.n]
 function nextPlace(){const c=PL.filter(p=>p!==man.dest&&p.cls<2&&inGrid(p.stand)&&Math.hypot(p.stand[0]-man.e,p.stand[1]-man.n)>30).sort((a,b)=>Math.hypot(a.stand[0]-man.e,a.stand[1]-man.n)-Math.hypot(b.stand[0]-man.e,b.stand[1]-man.n)).slice(0,6);if(!c.length||!sendMan(c[Math.random()*c.length|0]))man.wait=2}
 
 /* ---- camera and controls ---- */
-const oc=new OrbitControls(cam,$('c'));Object.assign(oc,{enableDamping:true,maxPolarAngle:1.5,minDistance:2.5,maxDistance:2600,zoomToCursor:true,autoRotateSpeed:.3,zoomSpeed:1.2});
+const oc=new OrbitControls(cam,$('c'));Object.assign(oc,{enableDamping:true,maxPolarAngle:1.5,minDistance:2.5,maxDistance:2600,autoRotateSpeed:.3,zoomSpeed:1.2});
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,touch=matchMedia('(pointer:coarse)').matches;
 let mode='orb',yaw=0,pit=.25,zoom=1,joy=[0,0],fast=false,running=false,names=true,dragT=-1e9;const pos=new T.Vector3,keys=new Set;
 const mark=id=>{for(const b of $('nav').children)b.setAttribute('aria-pressed',b.id===id)};
@@ -216,7 +216,7 @@ function setMode(m){mode=m;joy=[0,0];keys.clear();document.body.classList.toggle
 const VIEWS={'v-all':[[900,-5200,3000],[-100,200,0],46],'v-masjid':[[92,-72,62],[12,-3,0],46],'v-khandaq':[[250,950,420],[-420,1750,0],50],'v-uhud':[[uhud[0]-500,uhud[1]-3700,800],[rumat[0],rumat[1]+600,60],52],'v-quba':[[quba[0]+260,quba[1]-330,200],[quba[0],quba[1],0],46],'v-top':[[0,-1210,9800],[0,-1200,0],46]};
 function view(id){mark(id);if(id==='v-man'){setMode('man');yaw=man.hd;pit=.3;zoom=1;cam.fov=innerWidth<innerHeight?74:58;cam.updateProjectionMatrix();if(!man.path.length)man.wait=1;say();return}
  if(id==='v-free'){const d=cam.getWorldDirection(new T.Vector3);setMode('fly');pos.copy(cam.position);yaw=Math.atan2(d.x,-d.z);pit=Math.asin(clamp(d.y,-1,1));$('hint').textContent=touch?'الدايرة بتمشّيك في اتجاه نظرك، والسحب بيلف الكاميرا.':'W A S D أو الأسهم للطيران في اتجاه نظرك، Shift للسرعة، والسحب بيلف الكاميرا.';return}
- setMode('orb');const[p,t,f]=VIEWS[id],k=innerWidth<innerHeight?1.45:1;oc.target.copy(W3(t[0],t[1],gy(t[0],t[1])+t[2]));cam.position.copy(W3(p[0],p[1],gy(t[0],t[1])+p[2])).sub(oc.target).multiplyScalar(k).add(oc.target);cam.fov=f;cam.updateProjectionMatrix();oc.autoRotate=id==='v-all'&&!still;oc.update();$('hint').textContent='اسحب عشان تلف، وقرّب بصباعين أو بعجلة الماوس، والأسماء بتظهر لما تقرّب من أي مكان.'}
+ setMode('orb');const[p,t,f]=VIEWS[id],k=innerWidth<innerHeight?1.45:1;oc.target.copy(W3(t[0],t[1],gy(t[0],t[1])+t[2]));cam.position.copy(W3(p[0],p[1],gy(t[0],t[1])+p[2])).sub(oc.target).multiplyScalar(k).add(oc.target);cam.fov=f;cam.updateProjectionMatrix();oc.autoRotate=id==='v-all'&&!still;oc.update();$('hint').textContent='اسحب عشان تلف، وقرّب بصباعين أو بعجلة الماوس، ودوس على أي اسم عشان تقرّب منه.'}
 function pick(p){if(mode==='man'&&sendMan(p))return;setMode('orb');mark('');const[a,b]=p.stand,g=gy(p.look[0],p.look[1]),d=Math.hypot(a-p.look[0],b-p.look[1]);oc.target.copy(W3(...p.look,g+(p.cls===2?60:2)));cam.position.copy(W3(a,b,Math.max(gy(a,b),g)+(p.cls===2?250:Math.max(14,d*.55))));cam.fov=innerWidth<innerHeight?70:52;cam.updateProjectionMatrix();oc.update();$('hint').textContent=p.name+(p.approx?' (مكانه تقريبي).':'.')+' اسحب عشان تلف حواليه.'}
 $('nav').addEventListener('click',e=>{if(e.target.id&&e.target!==e.currentTarget)view(e.target.id)});
 $('names').onclick=()=>{names=!names;$('names').setAttribute('aria-pressed',names)};
@@ -258,10 +258,8 @@ const L=PL.map(p=>{const b=document.createElement('button');b.className=p.approx
 function hidden(v){const c=cam.position;for(let i=1;i<40;i++){const t=i/40,x=c.x+(v.x-c.x)*t,z=c.z+(v.z-c.z)*t;if((c.y+(v.y-c.y)*t)/M<gy(x/M,-z/M)-4)return true}return false}
 const q=new T.Vector3;let lt=0;
 function labels(t){const W=innerWidth,H=innerHeight,re=t-lt>140,box=[];if(re){lt=t;for(const id of['opts','nav','joy','run','comp']){const r=$(id).getBoundingClientRect();if(r.width)box.push([r.left,r.top,r.right,r.bottom])}const z=document.querySelector('h1').getBoundingClientRect(),g=$('hint').getBoundingClientRect();box.push([Math.min(z.left,g.left),0,W,g.bottom])}
- /* only the Prophet's Mosque is always named; the rest show around the spot you have come close to (metres) */
- const td=cam.position.distanceTo(oc.target)/M,focus=mode==='orb'?oc.target:cam.position,nameR=mode!=='orb'?220:td>3000?0:Math.max(70,td*.5);
  let sd='';for(const l of L){q.copy(l.v).project(cam);const x=(q.x+1)/2*W,y=(1-q.y)/2*H;
-  if(re){let s=names&&q.z<1&&x>0&&x<W&&y>0&&y<H&&cam.position.distanceTo(l.v)>(mode==='man'?2:1)&&!hidden(l.v)&&(l.p===PL[0]||l.p.name==='الخندق'&&mode==='orb'&&$('v-khandaq').ariaPressed==='true'||Math.hypot(l.v.x-focus.x,l.v.z-focus.z)/M<nameR*(l.p.cls===2?3:1));
+  if(re){let s=names&&q.z<1&&x>0&&x<W&&y>0&&y<H&&cam.position.distanceTo(l.v)>(mode==='man'?2:1)&&!hidden(l.v)&&(l.p.cls!==1||$('v-top').ariaPressed==='true'||cam.position.distanceTo(l.v)<(innerWidth<640?260:520));
    if(s){const bw=(l.w||=l.b.offsetWidth)/2+3;s=false;for(const[dx,dy]of[[0,14],[0,46],[-bw,30],[bw,30],[0,78],[-bw*1.6,62],[bw*1.6,62],[0,110]]){const cx=clamp(x+dx,bw,W-bw),a=[cx-bw,y-dy-30,cx+bw,y-dy];if(a[1]>0&&!box.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1])){box.push(a);l.dx=cx-x;l.dy=dy;s=true;break}}}
    if(s!==l.show)l.b.style.visibility=(l.show=s)?'visible':'hidden'}
   if(l.show){l.b.style.transform=`translate(${(x+l.dx).toFixed(1)}px,${(y-l.dy).toFixed(1)}px) translate(-50%,-100%)`;sd+=`M${(x+l.dx).toFixed(1)} ${(y-l.dy).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}`}}
