@@ -51,6 +51,7 @@ nav button,#opts button{flex:none;font-size:14px;min-height:40px;padding:5px 12p
 <li><b>السوق:</b> ساحة مفتوحة، «لا تتحجروا ولا يضرب عليه الخراج» (2/256). <b>المصلى:</b> على ألف ذراع من المسجد (تاريخ المدينة لابن شبة 1/138).</li>
 <li><b>القبائل:</b> وفاء الوفا 1/131 و1/151–166 و3/213.</li>
 <li><b>جبل الرماة (عينين):</b> جبل صغير على شفير وادي قناة بينه وبين أُحد (وفاء الوفا 1/218)، ووُضع عليه الرماة وكانوا خمسين (1/220)، ولا يُرسم أي شخص منهم. حدوده كما في OpenStreetMap اليوم، وارتفاعه نحو ٨ أمتار حسب بيانات الارتفاع الحالية.</li>
+<li><b>بئر أريس:</b> عرضها خمسة أذرع، ولها قُفّ جلس عليه النبي ﷺ، وبابها من جريد (وفاء الوفا 3/119-123). الخشبة والحبل والدلو وشكل السور تصميم توضيحي.</li>
 <li><b>جبل أحد:</b> شكله من بيانات الارتفاع الحالية. قمته 1077 م فوق سطح البحر، وصخوره الريولايت الأحمر الوردي والداسيت الرمادي، وفي شماله الشرقي الأنديزيت الأخضر القاتم (هيئة المساحة الجيولوجية السعودية، عن واس 2017). توزيع الألوان تقريبي.</li>
 <li><b>الخندق:</b> شمال المدينة من الشيخين إلى المذاد قرب مساجد الفتح (وفاء الوفا 4/70)، وظهر المسلمين لسَلْع (سيرة ابن هشام 2/220). كان الشمال هو الجهة المكشوفة، وباقي الجهات محمية بالحرّتين والبنيان والنخل. عمقه لا يقل عن ٧ أذرع وعرضه لا يقل عن ٩ (باشميل، غزوة الأحزاب)، والمقاس المرسوم ومجرى الوادي وحدود الحرّتين تقديرية.</li>
 <li><b>أُحد:</b> ظهر الجيش للجبل (ابن هشام 2/65)، وخمسين رامي (وفاء الوفا 1/220).</li>
@@ -128,7 +129,7 @@ const cell=(e,n)=>{const i=Math.floor((e-X0)/CS),j=Math.floor((n-Y0)/CS);return 
 function solidRect(e,n,a,b,r,v=1){const c=Math.cos(r),s=Math.sin(r),m=Math.hypot(a,b)/2;for(let x=e-m;x<=e+m;x+=CS/2)for(let y=n-m;y<=n+m;y+=CS/2){const u=(x-e)*c+(y-n)*s,q=-(x-e)*s+(y-n)*c;if(Math.abs(u)<=a/2&&Math.abs(q)<=b/2){const i=cell(x,y);if(i>=0)occ[i]=v}}}
 
 /* ---- buildings: every part goes into one bucket per material, then merged ---- */
-const mats={mud:0xb9936a,mud2:0xa9825c,roof:0x8a6a3f,trunk:0x6b4a2c,leaf:0x55702f,stone:0x8f8578,wood:0x5d3c20,cloth:0x9c5b3c,earth:0x6f5133,basalt:0x4d3f34};
+const mats={mud:0xb9936a,mud2:0xa9825c,roof:0x8a6a3f,trunk:0x6b4a2c,leaf:0x55702f,stone:0x8f8578,wood:0x5d3c20,cloth:0x9c5b3c,earth:0x6f5133,basalt:0x4d3f34,water:0x1d4650};
 const bucket={};for(const k in mats)bucket[k]=[];
 function put(k,g,e,n,y,r=0){g.rotateY(r);g.translate(e*M,y*M,-n*M);bucket[k].push(g)}
 /* box: centre, size in metres (east, up, north); r turns it counter-clockwise seen from above */
@@ -175,7 +176,7 @@ enclosure('mud2',52,-1,18,18,3.4,[3],5);house(56,2,0,9,8);house(52,-21,0,10,9);
 const V=(lat,lon)=>geo(lat,lon);
 const quba=V(24.43936,39.61726),jumua=V(24.44556,39.61551),qibla=V(24.48416,39.57881),uhud=V(24.52212,39.62254),sal=V(24.47511,39.59961),ayr=V(24.3883,39.57065),rumat=V(24.50221,39.6122),aris=V(24.43891,39.61653),rayah=V(24.48036,39.60346),baqi=V(24.46756,39.6153),musalla=V(24.46581,39.60696),qurayza=V(24.43166,39.65996),miqat=V(24.41374,39.54281);
 const market=[musalla[0]+30,musalla[1]+330],zurayq=[musalla[0],musalla[1]-330],zafar=[baqi[0]+520,baqi[1]+60],haritha=[900,1900],nabit=geo(24.47196,39.61844),harith=[1300,-1500],sunh=[1250,-900],salim=[jumua[0]-190,jumua[1]+60],amr=[quba[0]-60,quba[1]+120],salama=[qibla[0]+360,qibla[1]-260],najjar=[120,240],qaynuqa=[-150,-1300],shaykhayn=[420,2150];
-keep.push([...musalla,75],[...market,170],[...baqi,110],[...quba,34],[...jumua,26],[...qibla,28],[...aris,9],[...nabit,14]);
+keep.push([...musalla,75],[...market,170],[...baqi,110],[...quba,34],[...jumua,26],[...qibla,28],[...aris,16],[...nabit,14]);
 enclosure('mud',...nabit,16,16,3,[3],5);
 village(...najjar,190,70);village(...amr,210,70);village(...salim,130,30);village(...salama,220,55);village(...zurayq,120,28);village(...zafar,130,26);village(...haritha,190,34);village(...nabit,120,20);village(...harith,200,40);village(...sunh,100,14);village(...qaynuqa,130,32);village(...qurayza,230,60);
 /* a few fortified towers (atam), placed for illustration */
@@ -186,8 +187,14 @@ for(const[p,a]of[[quba,32],[jumua,20],[qibla,24]]){enclosure('mud',...p,a,a,3,[0
 for(let i=0;i<46;i++){const x=market[0]+between(-45,45),y=market[1]+between(-140,140),g=gy(x,y);box('cloth',x,y,g,between(1.6,3),.08,between(1.2,2.4),rnd()*3);for(let k=0;k<3;k++)box(rnd()<.5?'earth':'roof',x+between(-1,1),y+between(-1,1),g,.6,between(.4,.8),.6,rnd()*3)}
 /* Baqi al-Gharqad: low stones */
 for(let i=0;i<120;i++){const x=baqi[0]+between(-80,80),y=baqi[1]+between(-90,90);box('stone',x,y,gy(x,y)-.1,.5,.45,.18,between(-.2,.2))}
-/* Aris well */
-put('stone',new T.CylinderGeometry(1.7*M,1.9*M,1*M,14,1,true),...aris,gy(...aris)+.5);solidRect(...aris,4,4,0);
+/* Aris well: 5 cubits across (~2.4 m), with the stone ledge (quff) the Prophet sat on, in a walled garden with a door of palm fronds (Wafa al-Wafa 3/119-123). Frame, rope and bucket are only there to read as a well */
+{const[e,n]=aris,g=gy(e,n),lathe=(k,pts,y)=>put(k,new T.LatheGeometry(pts.map(([r,h])=>new T.Vector2(r*M,h*M)),28),e,n,y);
+ lathe('stone',[[1.2,0],[1.2,1],[1.65,1],[1.65,.55],[2.9,.55],[2.9,0]],g);
+ put('water',new T.CircleGeometry(1.2*M,28).rotateX(-Math.PI/2),e,n,g+.2);
+ for(const d of[-1.5,1.5])box('wood',e+d,n,g+.55,.2,2.2,.2);box('wood',e,n,g+2.7,3.4,.18,.18);
+ box('wood',e+.2,n,g+1.55,.05,1.15,.05);put('trunk',new T.CylinderGeometry(.3*M,.22*M,.45*M,12),e+.2,n,g+1.4);
+ enclosure('mud',e,n,18,18,1.6,[0],2.4);for(let x=-1.1;x<=1.1;x+=.22)box('leaf',e+x,n+9.5,g,.1,1.7,.08);
+ solidRect(e,n,4,4,0)}
 /* the trench: from al-Shaykhayn to al-Madhad by Dhubab, path between these points approximate.
    A real ditch: the ground is cut open along it and lined with sloping walls and a floor. */
 for(const[ri,trench]of runs.entries()){const pts=[];for(let s=0;s<trench.length-1;s++){const[a,b]=trench[s],[c,d]=trench[s+1],n=Math.ceil(Math.hypot(c-a,d-b)/4);for(let i=s?1:0;i<=n;i++)pts.push([a+(c-a)*i/n,b+(d-b)*i/n])}
