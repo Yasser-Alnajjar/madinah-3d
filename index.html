@@ -50,6 +50,7 @@ nav button,#opts button{flex:none;font-size:14px;min-height:40px;padding:5px 12p
 <li><b>باب دخول النبي ﷺ:</b> في الحيطة الشرقية شمال الحجرة، قدام دار عثمان (2/214). سُمّي بعد ذلك باب عثمان، ويُعرف اليوم بباب جبريل (1/259).</li>
 <li><b>السوق:</b> ساحة مفتوحة، «لا تتحجروا ولا يضرب عليه الخراج» (2/256). <b>المصلى:</b> على ألف ذراع من المسجد (تاريخ المدينة لابن شبة 1/138).</li>
 <li><b>القبائل:</b> وفاء الوفا 1/131 و1/151–166 و3/213.</li>
+<li><b>جبل الرماة (عينين):</b> جبل صغير على شفير وادي قناة بينه وبين أُحد (وفاء الوفا 1/218)، وعليه الرماة وهم خمسون (1/220). طوله وعرضه من تقارير حديثة وارتفاعه تقديري.</li>
 <li><b>الخندق:</b> شمال المدينة من الشيخين إلى المذاد قرب مساجد الفتح (وفاء الوفا 4/70)، وظهر المسلمين لسَلْع (سيرة ابن هشام 2/220). كان الشمال هو الجهة المكشوفة، وباقي الجهات محمية بالحرّتين والبنيان والنخل. عمقه لا يقل عن ٧ أذرع وعرضه لا يقل عن ٩ (باشميل، غزوة الأحزاب)، والمقاس المرسوم ومجرى الوادي وحدود الحرّتين تقديرية.</li>
 <li><b>أُحد:</b> ظهر الجيش للجبل (ابن هشام 2/65)، وخمسين رامي (وفاء الوفا 1/220).</li>
 </ul>
@@ -195,8 +196,14 @@ for(const[ri,trench]of runs.entries()){const pts=[];for(let s=0;s<trench.length-
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();sc.add(new T.Mesh(g,new T.MeshLambertMaterial({color:0xe3d3ae,side:T.DoubleSide})))}
 /* broken lava where the two harras meet the ends of the trench: extent approximate */
 for(const[x,y,rx,ry]of[[750,2200,320,230],[-2130,860,300,420]])for(let i=0;i<520;i++){const a=between(0,6.283),d=Math.sqrt(rnd()),e=x+Math.cos(a)*d*rx,n=y+Math.sin(a)*d*ry;if(trenchDrop(e,n))continue;const k=between(1.2,4.5);box('basalt',e,n,gy(e,n)-.4,k*between(1,1.8),k*between(.5,.9),k,between(0,3.14))}
-/* archers' hill marker tents at Uhud */
-for(let i=0;i<14;i++){const x=rumat[0]+between(-25,25),y=rumat[1]+between(-20,20);box('cloth',x,y,gy(x,y),.5,1.6,.5)}
+/* the archers' hill ('Aynayn): too small and low to show in the elevation data, so it is modelled: size from modern reports, height estimated */
+function hill(e,n){const u=(e-rumat[0])/90,v=(n-rumat[1])/28,r=u*u+v*v;if(r>=1)return 0;const k=Math.pow(1-r,.55);return Math.max(.01,k*(11+7*noise(e/38+2,n/30)+4*(noise(e/11,n/9)-.5)+2*(noise(e/4,n/4)-.5)))}
+{const a=72,b=28,P=[],I=[],C=[],rock=new T.Color(0x9a7a5a),dark=new T.Color(0x5e4634),dust=new T.Color(0xbfa274);for(let j=0;j<=b;j++)for(let i=0;i<=a;i++){const e=rumat[0]+95*(i/a*2-1),n=rumat[1]+31*(j/b*2-1),y=hill(e,n);P.push(e*M,(gy(e,n)+(y?y:-.6))*M,-n*M);const c=rock.clone().lerp(dark,noise(e/9,n/9)).lerp(dust,Math.max(0,1-y/5));C.push(c.r,c.g,c.b);if(i<a&&j<b){const q=j*(a+1)+i;I.push(q,q+1,q+a+1,q+1,q+a+2,q+a+1)}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();sc.add(new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide})));}
+/* loose boulders on its sides */
+for(let i=0;i<230;i++){const a=between(0,6.283),d=between(.55,1.08),x=rumat[0]+Math.cos(a)*d*90,y=rumat[1]+Math.sin(a)*d*28,k=between(.45,1.7),g=new T.DodecahedronGeometry(k*M,0);g.scale(between(1,1.5),between(.55,.85),1);g.rotateY(between(0,3.14));put('earth',g,x,y,gy(x,y)+hill(x,y)+k*.15)}
+/* the fifty archers, on top of it */
+for(let i=0;i<50;i++){const x=rumat[0]-48+(i%25)*4+between(-1,1),y=rumat[1]+(i<25?-4:4)+between(-1.5,1.5),g=gy(x,y)+hill(x,y)-.2;box('cloth',x,y,g,.6,1.5,.5);box('earth',x,y,g+1.5,.4,.4,.4)}
 /* palm gardens (positions illustrative) */
 grove(...amr,520,420);grove(...aris,130,70);grove(...harith,420,260);grove(...qaynuqa,330,150);grove(...qurayza,480,260);grove(-500,-500,420,190);grove(350,-700,380,170);grove(...salama,380,120);grove(...najjar,300,70);grove(...sunh,260,130);grove(...jumua,260,150);grove(700,500,420,140);
 
@@ -209,7 +216,7 @@ P('المسجد النبوي',[0,0],7,0,0,[-55,30],[0,-5]),P('بيت عائشة'
 P('دار عثمان',[56,2],4,1,1,[39,-1],[56,2]),P('دار أبي أيوب',[52,-21],4,1,1,[40,-31],[52,-21]),P('بقيع الغرقد',baqi,3,0,0,[baqi[0]-100,baqi[1]]),P('المصلى',musalla,3,0,1,[musalla[0]+90,musalla[1]]),P('سوق المدينة',market,3,0,1,[market[0]+60,market[1]-60]),
 P('بنو النجار',najjar,6,1,1),P('بنو زريق',zurayq,6,1,1),P('بنو ظفر',zafar,6,1,1),P('بنو حارثة',haritha,6,1,1),P('بنو معاوية',nabit,6,1,1),P('بلحارث بن الخزرج',harith,6,1,1),P('السُّنْح',sunh,6,1,1),P('بنو سالم بن عوف',salim,6,1,1),P('بنو عمرو بن عوف',amr,6,1,1),P('بنو سلمة',salama,6,1,1),P('بنو قينقاع',qaynuqa,6,1,1),P('بنو قريظة',qurayza,8,1,1),
 P('مسجد قباء',quba,6,0,0,[quba[0],quba[1]+55]),P('مسجد الجمعة',jumua,5,1,0,[jumua[0],jumua[1]+40]),P('مسجد القبلتين',qibla,5,1,0,[qibla[0],qibla[1]+45]),P('بئر أريس',aris,3,1,0,[aris[0]-18,aris[1]]),
-P('وادي بطحان',[-690,-750],3,1,1),P('الخندق',rayah,3,0,1,[rayah[0]+10,rayah[1]-60],[rayah[0]-60,rayah[1]+10]),P('جبل الرماة',rumat,6,1,0,[rumat[0],rumat[1]-130]),P('ميقات ذي الحليفة',miqat,6,1,0),
+P('وادي بطحان',[-690,-750],3,1,1),P('الخندق',rayah,3,0,1,[rayah[0]+10,rayah[1]-60],[rayah[0]-60,rayah[1]+10]),P('جبل الرماة',rumat,17,1,0,[rumat[0],rumat[1]-130]),P('ميقات ذي الحليفة',miqat,6,1,0),
 P('جبل أُحد',uhud,30,2,0,[uhud[0]-200,uhud[1]-2000]),P('جبل سَلْع',sal,14,2,0,[sal[0]+620,sal[1]-260]),P('جبل عَيْر',ayr,30,2,0,[ayr[0]+400,ayr[1]+1500])];
 
 /* ---- the walking townsman (an invented, ordinary person) ---- */
@@ -271,7 +278,7 @@ function stepMan(dt,t){let want=0;const[f,s]=axes();
  if(stuck||!wall(man.e+de,man.n+dn)){man.e+=de;man.n+=dn}else if(!wall(man.e+de,man.n))man.e+=de;else if(!wall(man.e,man.n+dn))man.n+=dn;
  man.e=clamp(man.e,-20000,18000);man.n=clamp(man.n,-20000,19000);
  man.ph+=Math.min(q,4*dt)*3.6;const k=Math.min(1,man.sp/1.6),sw=Math.sin(man.ph)*k*.5;man.legs[0].rotation.x=sw;man.legs[1].rotation.x=-sw;man.arms[0].rotation.x=-sw*.75;man.arms[1].rotation.x=sw*.75;
- const y=gy(man.e,man.n)-trenchDrop(man.e,man.n);man.g.position.copy(W3(man.e,man.n,y));man.g.rotation.y=-man.hd;
+ const y=gy(man.e,man.n)-trenchDrop(man.e,man.n)+hill(man.e,man.n);man.g.position.copy(W3(man.e,man.n,y));man.g.rotation.y=-man.hd;
  if(man.auto&&t-dragT>2500&&man.sp>.3){let d=(man.hd-yaw)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;yaw+=d*(1-Math.exp(-dt*1.4))}
  /* follow camera, pulled in front of any wall behind the man */
  const o=W3(man.e,man.n,y+1.6),b=[-Math.sin(yaw)*Math.cos(pit),-Math.cos(yaw)*Math.cos(pit),Math.sin(pit)];let r=9*zoom;for(let d=2;d<r;d+=1)if(wall(man.e+b[0]*d,man.n+b[1]*d)&&b[2]*d+1.6<4){r=Math.max(2,d-1);break}
